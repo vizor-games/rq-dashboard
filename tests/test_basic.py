@@ -1,6 +1,7 @@
 import json
 import time
 import unittest
+from unittest.mock import patch, PropertyMock
 
 import redis
 from rq import Queue, Worker
@@ -153,6 +154,32 @@ class BasicTestCase(unittest.TestCase):
         response_info = self.client.get(job_info_url)
         self.assertEqual(response_info.status_code, HTTP_OK)
 
+    def test_job_info_with_dependency(self):
+        def some_work():
+            return
+        q = Queue(connection=self.app.redis_conn)
+        job1 = q.enqueue(some_work)
+        job2 = q.enqueue(some_work, depends_on=job1)
+        job_info_url = f'/0/data/job/{job2.id}.json'
+        response_info = self.client.get(job_info_url)
+        self.assertEqual(response_info.status_code, HTTP_OK)
+
+    def test_job_info_with_dependency_str(self):
+        """Simulate rq >= 2.6, where dependency_ids returns str, not bytes."""
+        def some_work():
+            return
+        q = Queue(connection=self.app.redis_conn)
+        job1 = q.enqueue(some_work)
+        job2 = q.enqueue(some_work, depends_on=job1)
+        with patch(
+                'rq.job.Job.dependency_ids',
+                new_callable=PropertyMock,
+                return_value=[f'{job1.id}'],
+        ):
+            job_info_url = f'/0/data/job/{job2.id}.json'
+            response_info = self.client.get(job_info_url)
+            self.assertEqual(response_info.status_code, HTTP_OK)
+
     def test_compact_queue(self):
         def some_work():
             return
@@ -195,7 +222,20 @@ class BasicTestCase(unittest.TestCase):
         response = self.client.get(workers_overview_url)
         self.assertEqual(response.status_code, HTTP_OK)
         
-        
+    def test_registry_cleanup_not_triggered(self):
+        """Verify that the dashboard doesn't trigger registry cleanup.
+
+        Cleanup can cause signal errors in threaded contexts. See:
+        https://github.com/Parallels/rq-dashboard/issues/486
+        """
+        with patch(
+            "rq_dashboard.web.BaseRegistry.get_job_count", return_value=0
+        ) as mock_get_job_count:
+            self.client.get("/0/data/queues.json")
+
+            self.assertTrue(mock_get_job_count.called)
+            for call in mock_get_job_count.call_args_list:
+                self.assertEqual(call.kwargs.get("cleanup"), False)
 
 __all__ = [
     'BasicTestCase',

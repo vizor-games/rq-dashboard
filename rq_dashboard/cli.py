@@ -204,11 +204,16 @@ def make_flask_app(config, username, password, url_prefix, oauth2_token_verifica
     "-j", "--json", is_flag=True, default=False, help="Enable JSONSerializer"
 )
 @click.option(
+    "--show-full-args",
+    is_flag=True,
+    default=False,
+    help="Display full length of job arguments",
+)
+@click.option(
     "--oauth2-token-verification-key", default=None, help="Verification key for oauth2 access_token verification (when oauth2 provider is used as middleware or reverse proxy. For example: oauth2_proxy+KeyCloak. oauth2 extension is required"
 )
 @click.option(
     "--oauth2-token-verification-header", default=None, help="Name for header containing oauth2 jwt token (for example for oauth2_proxy it will be 'X-Forwarded-Access-Token'). oauth2 extension is required"
-)
 def run(
     bind,
     port,
@@ -231,6 +236,7 @@ def run(
     disable_delete,
     verbose,
     json,
+    show_full_args,
     oauth2_token_verification_key,
     oauth2_token_verification_header
 ):
@@ -274,6 +280,8 @@ def run(
         app.config["DEPRECATED_OPTIONS"].append("--delete-jobs")
     if poll_interval:
         app.config["RQ_DASHBOARD_POLL_INTERVAL"] = poll_interval
+    if show_full_args:
+        app.config["RQ_DASHBOARD_SHOW_FULL_ARGS"] = show_full_args
     # Conditionally disable Flask console messages
     # See: https://stackoverflow.com/questions/14888799
     log = logging.getLogger("werkzeug")
