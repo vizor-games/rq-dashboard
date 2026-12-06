@@ -23,6 +23,11 @@
                     <label class="custom-control-label" for="autorefresh-switch"><p id="autorefresh-intro">Autorefresh</p></label>
                 </div>
                 </div>
+                <div id="theme-switch" class="btn-group btn-group-sm" role="group" aria-label="Theme">
+                    <button type="button" class="btn btn-outline-secondary active" data-theme-value="auto" title="Follow system setting">Auto</button>
+                    <button type="button" class="btn btn-outline-secondary" data-theme-value="light" title="Light theme">Light</button>
+                    <button type="button" class="btn btn-outline-secondary" data-theme-value="dark" title="Dark theme">Dark</button>
+                </div>
                 <div id="rq-instances-row">
                     <select {% if instance_list|length == 1 %} disabled {% endif %} id="rq-instances">
                         {% for instance in instance_list %}

@@ -5,6 +5,10 @@
         <meta name="viewport" content="initial-scale=1.0">
         <title>RQ dashboard</title>
 
+        <script type="text/javascript">
+            {% include "rq_dashboard/scripts/theme.js" %}
+        </script>
+
         {# Le styles -#}
         <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
         <link rel="stylesheet" href="{{ url_for('rq_dashboard.static', filename='css/bootstrap.min.css') }}">
