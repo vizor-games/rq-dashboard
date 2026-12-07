@@ -404,6 +404,7 @@ def jobs_overview(instance_number, queue_name, registry_name, per_page, order, p
                 "DEPRECATED_OPTIONS", False
             ),
             enable_delete=not current_app.config.get("RQ_DASHBOARD_DISABLE_DELETE"),
+            show_full_args=current_app.config.get("RQ_DASHBOARD_SHOW_FULL_ARGS", False),
         )
     )
     r.headers.set("Cache-Control", "no-store")

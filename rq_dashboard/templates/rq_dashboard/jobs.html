@@ -72,7 +72,11 @@
     <script name="job-row" type="text/template">
         <tr data-role="job" data-job-id="<%= d.id %>">
             <td>
+                {% if show_full_args %}
+                <div class="description description-scroll"><%= $('<div/>').text(d.description).html() %></div>
+                {% else %}
                 <span class="description ellipsify"><%= $('<div/>').text(d.description).html() %></span>
+                {% endif %}
                 <div class="job_id"><a href="<%= url_for_single_job_view(d.id) %>"><%= d.id %></a></div>
                 <% if (d.exc_info) { %>
                 <span class="end_date">Failed <%= d.ended_at %></span>
