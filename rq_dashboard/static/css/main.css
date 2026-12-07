@@ -68,7 +68,7 @@ table#jobs td.actions a {
     margin-bottom: 8px;
 }
 
-table#jobs span.description {
+table#jobs .description {
     color: #555;
     font-weight: 600;
 }
